@@ -60,7 +60,7 @@ jobs:
       - name: Android APK Derle
         working-directory: apk_build
         run: |
-          yes | buildozer android debug
+          buildozer android debug
 
       - name: APK Dosyasını Paketle ve Yükle
         uses: actions/upload-artifact@v4
