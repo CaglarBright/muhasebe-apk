@@ -25,6 +25,16 @@ jobs:
             exit 1
           fi
 
+      - name: Android SDK ve Build-Tools Hazırla
+        run: |
+          SDK_TARGET="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK_TARGET/tools/bin"
+          cp -r /usr/local/lib/android/sdk/* "$SDK_TARGET/" 2>/dev/null || true
+          if [ -f "$SDK_TARGET/cmdline-tools/latest/bin/sdkmanager" ]; then
+            ln -sf "$SDK_TARGET/cmdline-tools/latest/bin/sdkmanager" "$SDK_TARGET/tools/bin/sdkmanager"
+          fi
+          yes | "$SDK_TARGET/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_TARGET" "platform-tools" "platforms;android-33" "build-tools;33.0.0"
+
       - name: Buildozer Konfigürasyonunu Oluştur
         working-directory: apk_build
         run: |
@@ -44,11 +54,12 @@ jobs:
           android.minapi = 21
           android.ndk = 25b
           android.build_tools_version = 33.0.0
+          android.sdk_path = /home/runner/.buildozer/android/platform/android-sdk
           android.accept_sdk_license = True
           android.archs = arm64-v8a
 
           [buildozer]
-          log_level = 2
+          log_level = 1
           warn_on_root = 1
           EOF
 
@@ -57,12 +68,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf automake libtool libltdl-dev pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev patch
           pip3 install --upgrade "pip<25" "setuptools<80" wheel "cython==0.29.36" virtualenv buildozer
-
-      - name: Android SDK Build-Tools Hazırla
-        run: |
-          mkdir -p ~/.buildozer/android/platform
-          cp -r /usr/local/lib/android/sdk ~/.buildozer/android/platform/android-sdk
-          yes | ~/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=$HOME/.buildozer/android/platform/android-sdk "platform-tools" "platforms;android-33" "build-tools;33.0.0"
 
       - name: Android APK Derle
         working-directory: apk_build
